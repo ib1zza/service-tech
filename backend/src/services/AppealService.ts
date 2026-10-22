@@ -77,10 +77,31 @@ export class AppealService {
   /**
    * Взятие заявки в работу
    */
+  private async staffCanAccessClient(staffId: number, clientId?: number) {
+    if (!clientId) return false;
+    const staff = await this.staffRepo.findOne({
+      where: { id: staffId },
+      relations: ["assigned_clients"],
+    });
+    if (!staff) throw new Error("Сотрудник не найден");
+    return (staff.assigned_clients ?? []).some(
+      (client) => client.id === clientId,
+    );
+  }
+
   async takeAppealToWork(appealId: number, staffId: number) {
     // Проверка существования заявки
-    const appeal = await this.appealRepo.findOne({ where: { id: appealId } });
+    const appeal = await this.appealRepo.findOne({
+      where: { id: appealId },
+      relations: ["company_name_id"],
+    });
     if (!appeal) throw new Error("Заявка не найдена");
+
+    const canAccess = await this.staffCanAccessClient(
+      staffId,
+      appeal.company_name_id?.id,
+    );
+    if (!canAccess) throw new Error("Нет доступа к заявкам этого заказчика");
 
     // Проверка существования сотрудника
     const staff = await this.staffRepo.findOne({ where: { id: staffId } });
@@ -107,6 +128,21 @@ export class AppealService {
     description: string,
     fio_staff: string,
   ) {
+    const existing = await this.appealRepo.findOne({
+      where: { id: appealId },
+      relations: ["company_name_id", "fio_staff_open_id"],
+    });
+    if (!existing) throw new Error("Заявка не найдена");
+
+    const canAccess = await this.staffCanAccessClient(
+      staffId,
+      existing.company_name_id?.id,
+    );
+    const isOpener = existing.fio_staff_open_id?.id === staffId;
+    if (!canAccess && !isOpener) {
+      throw new Error("Нет доступа к заявкам этого заказчика");
+    }
+
     // Проверка существования сотрудника
     const staff = await this.staffRepo.findOne({ where: { id: staffId } });
     if (!staff) throw new Error("Сотрудник не найден");
@@ -299,5 +335,32 @@ export class AppealService {
 
   async getCompletedAppealsByClientId(clientId: number) {
     return this.appealRepo.getCompletedAppealsByClientId(clientId);
+  }
+
+  private async assignedClientIds(staffId: number) {
+    const staff = await this.staffRepo.findOne({
+      where: { id: staffId },
+      relations: ["assigned_clients"],
+    });
+    if (!staff) throw new Error("Сотрудник не найден");
+    return (staff.assigned_clients ?? []).map((client) => client.id);
+  }
+
+  async getNewAppealsForStaff(staffId: number) {
+    return this.appealRepo.findNewAppealsByClientIds(
+      await this.assignedClientIds(staffId),
+    );
+  }
+
+  async getAppealsInProgressForStaff(staffId: number) {
+    return this.appealRepo.findAppealsInProgressByClientIds(
+      await this.assignedClientIds(staffId),
+    );
+  }
+
+  async getCompletedAppealsForStaff(staffId: number) {
+    return this.appealRepo.findCompletedAppealsByClientIds(
+      await this.assignedClientIds(staffId),
+    );
   }
 }

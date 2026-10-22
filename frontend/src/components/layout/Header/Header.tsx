@@ -29,7 +29,7 @@ export default function Header() {
     // Инициализируем хук для программной навигации
     const navigate = useNavigate();
     // Название компании, отображаемое в заголовке
-    const companyName = "Сервисная служба Андрей Николаевич и К";
+    const companyName = "Service support application";
 
     // Состояние для управления открытием/закрытием выпадающего меню пользователя
     const [anchorEl, setAnchorEl] = useState(null);

@@ -4,9 +4,11 @@ import {
   Column,
   ManyToOne,
   OneToMany,
+  ManyToMany,
 } from "typeorm";
 import { Role } from "./Role";
 import { Appeal } from "./Appeal";
+import { Staff } from "./Staff";
 
 // Сущность для таблицы клиентов
 @Entity("clients")
@@ -50,4 +52,8 @@ export class Client {
   // Связь с обращениями (один клиент - много обращений)
   @OneToMany(() => Appeal, (appeal) => appeal.company_name_id)
   appeals: Appeal[];
+
+  // Сотрудники, которым доступны заявки этого заказчика
+  @ManyToMany(() => Staff, (staff) => staff.assigned_clients)
+  assigned_staff: Staff[];
 }
