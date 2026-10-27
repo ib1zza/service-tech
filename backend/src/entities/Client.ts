@@ -41,6 +41,10 @@ export class Client {
   @Column({ length: 200, nullable: true })
   telegram_id: string;
 
+  // ID пользователя ВКонтакте (необязательное поле)
+  @Column({ length: 200, nullable: true })
+  vk_id: string;
+
   // Email (макс. 40 символов)
   @Column({ length: 40, nullable: true })
   email: string;

@@ -5,6 +5,7 @@ import {
     IconButton,
     Avatar,
     Box,
+    Button,
     Menu,
     MenuItem,
     ListItemIcon,
@@ -57,6 +58,7 @@ export default function Header() {
 
     // Определяем отображаемое имя пользователя: приоритет отдается названию компании, затем ФИО сотрудника, затем ФИО админа
     const userDisplayName = user?.company_name || user?.fio_staff || user?.fio_admin || 'User';
+    const vkBindUrl = "https://vk.me/tech_hello_world_notify";
 
     return (
         <AppBar
@@ -130,6 +132,20 @@ export default function Header() {
                         О программе
                     </Typography>
                 </Box>
+
+                {user && (
+                    <Button
+                        component="a"
+                        href={vkBindUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        size="small"
+                        variant="outlined"
+                        sx={{ mr: 2 }}
+                    >
+                        Привязать ВК
+                    </Button>
+                )}
 
                 {/* Кнопка переключения светлой/темной темы */}
                 <IconButton

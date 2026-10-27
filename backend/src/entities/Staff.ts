@@ -58,6 +58,10 @@ export class Staff {
   @Column({ length: 200, nullable: true })
   telegram_id: string;
 
+  // ID пользователя ВКонтакте (необязательное поле)
+  @Column({ length: 200, nullable: true })
+  vk_id: string;
+
   // Заказчики, заявки которых видит этот сотрудник
   @ManyToMany(() => Client, (client) => client.assigned_staff)
   @JoinTable({

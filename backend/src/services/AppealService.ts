@@ -5,6 +5,7 @@ import { StaffRepository } from "../repositories/StaffRepository";
 import { DataSource, In } from "typeorm";
 import { excelExportService } from "./excel-export.service";
 import { TelegramService } from "./TelegramService";
+import { VkService } from "./VkService";
 import { AdminRepository } from "../repositories/AdminRepository";
 
 /**
@@ -20,6 +21,7 @@ export class AppealService {
   constructor(
     dataSource: DataSource,
     private telegramService: TelegramService,
+    private vkService: VkService,
   ) {
     // Инициализация репозиториев
     this.appealRepo = new AppealRepository(dataSource);
@@ -27,7 +29,33 @@ export class AppealService {
     this.clientRepo = new ClientRepository(dataSource);
     this.staffRepo = new StaffRepository(dataSource);
     this.adminRepo = new AdminRepository(dataSource);
-    this.telegramService = telegramService;
+  }
+
+  private async deliver(telegramSend: Promise<unknown>, vkSend: Promise<unknown>) {
+    const telegramSafe = telegramSend.then(
+      (value) => value,
+      (error) => {
+        console.error("Ошибка Telegram:", error);
+        return false;
+      },
+    );
+    const telegramLimited = new Promise((resolve) => {
+      const timer = setTimeout(() => {
+        console.error("Telegram не ответил за 8 секунд, заявка его не ждёт");
+        resolve(false);
+      }, 8000);
+      telegramSafe.then((value) => {
+        clearTimeout(timer);
+        resolve(value);
+      });
+    });
+
+    const results = await Promise.allSettled([telegramLimited, vkSend]);
+    for (const result of results) {
+      if (result.status === "rejected") {
+        console.error("Ошибка уведомления:", result.reason);
+      }
+    }
   }
 
   /**
@@ -62,13 +90,19 @@ export class AppealService {
     const admin = await this.adminRepo.getOneAdmin();
     if (!admin) throw new Error("Администратор не найден");
 
-    await this.telegramService.sendMessageToAdmin(
-      admin.phone_number_admin,
-      `Назначено новое задание: Заявка №${appeal.id} от ${client.company_name}. Приоритет заявки: ${priority}.`,
+    const newAppealText = `Назначено новое задание: Заявка №${appeal.id} от ${client.company_name}. Приоритет заявки: ${priority}.`;
+
+    await this.deliver(
+      this.telegramService.sendMessageToAdmin(
+        admin.phone_number_admin,
+        newAppealText,
+      ),
+      this.vkService.sendMessageToAdmin(admin.phone_number_admin, newAppealText),
     );
 
-    await this.telegramService.sendMessageToAllStaff(
-      `Назначено новое задание: Заявка №${appeal.id} от ${client.company_name}. Приоритет заявки: ${priority}.`,
+    await this.deliver(
+      this.telegramService.sendMessageToAllStaff(newAppealText),
+      this.vkService.sendMessageToAllStaff(newAppealText),
     );
 
     return appeal;
@@ -167,19 +201,21 @@ export class AppealService {
 
     if (!client) throw new Error("Клиент не найден");
 
+    const closedText = `Заявка №${appeal.id} от ${client.company_name} выполнена (закрыта)`;
+
     // Уведомление клиента
-    await this.telegramService.sendMessageToClient(
-      client.phone_number_client,
-      `Заявка №${appeal.id} от ${client.company_name} выполнена (закрыта)`,
+    await this.deliver(
+      this.telegramService.sendMessageToClient(client.phone_number_client, closedText),
+      this.vkService.sendMessageToClient(client.phone_number_client, closedText),
     );
 
     // Уведомление администратора
     const admin = await this.adminRepo.getOneAdmin();
     if (!admin) throw new Error("Администратор не найден");
 
-    await this.telegramService.sendMessageToAdmin(
-      admin.phone_number_admin,
-      `Заявка №${appeal.id} от ${client.company_name} выполнена (закрыта)`,
+    await this.deliver(
+      this.telegramService.sendMessageToAdmin(admin.phone_number_admin, closedText),
+      this.vkService.sendMessageToAdmin(admin.phone_number_admin, closedText),
     );
 
     const statuses = await this.statusRepo.find({
@@ -278,18 +314,21 @@ export class AppealService {
     const admin = await this.adminRepo.getOneAdmin();
     if (!admin) throw new Error("Администратор не найден");
 
-    await this.telegramService.sendMessageToAdmin(
-      admin.phone_number_admin,
-      `Заявка №${prevAppeal.id} от ${client.company_name} отменена заказчиком.`,
+    const cancelText = `Заявка №${prevAppeal.id} от ${client.company_name} отменена заказчиком.`;
+
+    await this.deliver(
+      this.telegramService.sendMessageToAdmin(admin.phone_number_admin, cancelText),
+      this.vkService.sendMessageToAdmin(admin.phone_number_admin, cancelText),
     );
 
-    await this.telegramService.sendMessageToClient(
-      client.phone_number_client,
-      `Заявка №${prevAppeal.id} от ${client.company_name} отменена заказчиком.`,
+    await this.deliver(
+      this.telegramService.sendMessageToClient(client.phone_number_client, cancelText),
+      this.vkService.sendMessageToClient(client.phone_number_client, cancelText),
     );
 
-    await this.telegramService.sendMessageToAllStaff(
-      `Заявка №${prevAppeal.id} от ${client.company_name} отменена заказчиком.`,
+    await this.deliver(
+      this.telegramService.sendMessageToAllStaff(cancelText),
+      this.vkService.sendMessageToAllStaff(cancelText),
     );
 
     if (prevAppeal.company_name_id) {
