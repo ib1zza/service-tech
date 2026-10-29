@@ -5,7 +5,6 @@ import {
     IconButton,
     Avatar,
     Box,
-    Button,
     Menu,
     MenuItem,
     ListItemIcon,
@@ -13,6 +12,7 @@ import {
 } from '@mui/material'; // Импорт основных компонентов Material-UI для построения интерфейса
 import SettingsIcon from '@mui/icons-material/Settings'; // Иконка настроек
 import LogoutIcon from '@mui/icons-material/Logout'; // Иконка выхода
+import LinkIcon from '@mui/icons-material/Link';
 import Brightness4Icon from '@mui/icons-material/Brightness4'; // Иконка для светлой темы
 import Brightness7Icon from '@mui/icons-material/Brightness7'; // Иконка для темной темы
 import { useNavigate } from 'react-router-dom'; // Хук для навигации между страницами
@@ -133,20 +133,6 @@ export default function Header() {
                     </Typography>
                 </Box>
 
-                {user && (
-                    <Button
-                        component="a"
-                        href={vkBindUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        size="small"
-                        variant="outlined"
-                        sx={{ mr: 2 }}
-                    >
-                        Привязать ВК
-                    </Button>
-                )}
-
                 {/* Кнопка переключения светлой/темной темы */}
                 <IconButton
                     sx={{ mr: 2 }}
@@ -219,6 +205,19 @@ export default function Header() {
                         {mode === 'dark' ? 'Светлая тема' : 'Тёмная тема'}
                     </MenuItem>
                     <Divider /> {/* Разделитель */}
+                    {user && (
+                        <MenuItem
+                            component="a"
+                            href={vkBindUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            <ListItemIcon>
+                                <LinkIcon fontSize="small" />
+                            </ListItemIcon>
+                            Add a VK Notify Bot
+                        </MenuItem>
+                    )}
                     {/* Пункт меню для выхода из системы */}
                     <MenuItem onClick={handleLogout}>
                         <ListItemIcon>

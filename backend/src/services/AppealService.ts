@@ -100,12 +100,23 @@ export class AppealService {
       this.vkService.sendMessageToAdmin(admin.phone_number_admin, newAppealText),
     );
 
-    await this.deliver(
-      this.telegramService.sendMessageToAllStaff(newAppealText),
-      this.vkService.sendMessageToAllStaff(newAppealText),
-    );
+    await this.notifyAssignedStaff(client.id, newAppealText);
 
     return appeal;
+  }
+
+  private async notifyAssignedStaff(clientId: number, message: string) {
+    const clientWithStaff = await this.clientRepo.findOne({
+      where: { id: clientId },
+      relations: ["assigned_staff"],
+    });
+    for (const staff of clientWithStaff?.assigned_staff ?? []) {
+      if (!staff.phone_number_staff) continue;
+      await this.deliver(
+        this.telegramService.sendMessageToStaff(staff.phone_number_staff, message),
+        this.vkService.sendMessageToStaff(staff.phone_number_staff, message),
+      );
+    }
   }
 
   /**
@@ -326,10 +337,7 @@ export class AppealService {
       this.vkService.sendMessageToClient(client.phone_number_client, cancelText),
     );
 
-    await this.deliver(
-      this.telegramService.sendMessageToAllStaff(cancelText),
-      this.vkService.sendMessageToAllStaff(cancelText),
-    );
+    await this.notifyAssignedStaff(client.id, cancelText);
 
     if (prevAppeal.company_name_id) {
       const appeals = await this.appealRepo.find({
