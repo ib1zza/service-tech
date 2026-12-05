@@ -19,6 +19,7 @@ export const AppDataSource = new DataSource({
 
   entities: isProd ? ["dist/entities/**/*.js"] : ["src/entities/**/*.ts"],
 
+  migrationsRun: true,
   migrations: isProd ? ["dist/migrations/**/*.js"] : ["src/migrations/**/*.ts"],
 
   subscribers: [],

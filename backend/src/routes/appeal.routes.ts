@@ -114,6 +114,10 @@ export const appealRouter = (appealService: AppealService) => {
     async (req: Request, res: Response) => {
       try {
         const { mechanism, problem, fioClient, priority } = req.body;
+        if (typeof mechanism !== "string" || mechanism.length > 50) {
+          res.status(400).json({ error: "Укажите обозначение оборудования до 50 символов" });
+          return;
+        }
         const appeal = await appealService.createAppeal(
           mechanism,
           problem,

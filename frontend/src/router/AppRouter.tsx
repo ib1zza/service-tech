@@ -6,6 +6,7 @@ import {useSelector} from "react-redux"; // Импорт хука `useSelector` 
 import {RootState} from "../store/store.ts"; // Импорт типа `RootState` для типизации состояния Redux
 import {useAppDispatch} from "../store/hooks.ts"; // Пользовательский хук для получения функции `dispatch` из Redux
 import {checkAuth} from "../store/authSlice.ts"; // Импорт экшена `checkAuth` для проверки аутентификации
+import SplashPage from '../pages/SplashPage';
 
 // Ленивая загрузка компонентов страниц. Это помогает уменьшить размер начального бандла приложения,
 // загружая код страницы только тогда, когда она действительно нужна.
@@ -67,23 +68,6 @@ export function ProtectedRoute({ children, roles }: AuthRouteProps) {
         : null;
 }
 
-// Компонент `RoleBasedRedirect` автоматически перенаправляет пользователя
-// на соответствующую страницу в зависимости от его сохраненной роли.
-const RoleBasedRedirect = () => {
-    const userRole = localStorage.getItem('userRole'); // Получаем роль пользователя из локального хранилища.
-
-    switch(userRole) {
-        case 'admin':
-            return <Navigate to="/admin/dashboard" replace />; // Редирект для администратора.
-        case 'staff':
-            return <Navigate to="/staff/appeals" replace />; // Редирект для сотрудника.
-        case 'client':
-            return <Navigate to="/client/appeals" replace />; // Редирект для клиента.
-        default:
-            return <Navigate to="/login" replace />; // Если роль не определена, перенаправляем на вход.
-    }
-};
-
 // Главный компонент `AppRouter` определяет все маршруты приложения.
 export default function AppRouter() {
     return (
@@ -97,7 +81,7 @@ export default function AppRouter() {
             }
         >
             <Routes> {/* Контейнер для всех маршрутов */}
-                <Route path="/" element={<RoleBasedRedirect />} /> {/* Корневой маршрут для редиректа по роли */}
+                <Route path="/" element={<SplashPage />} />
                 <Route path="/login" element={<LoginPage />} /> {/* Маршрут для страницы входа */}
 
                 {/* Группа маршрутов, использующих общий `Layout` */}

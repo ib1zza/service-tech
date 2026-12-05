@@ -449,7 +449,7 @@ export default function HistoryAppealsTab() {
                     <TableCell>
                       {dateClose.date} {dateClose.time}
                     </TableCell>
-                    <TableCell>{appeal.mechanism}</TableCell>
+                    <TableCell sx={{ overflowWrap: "anywhere" }}>{appeal.mechanism}</TableCell>
                     <TableCell>
                       <Button
                         variant="outlined"
@@ -514,7 +514,7 @@ export default function HistoryAppealsTab() {
               </Typography>
               {/* ------------------------------ */}
 
-              <Typography>
+              <Typography sx={{ overflowWrap: "anywhere" }}>
                 <strong>Оборудование (механизм):</strong>{" "}
                 {selectedAppeal.mechanism}
               </Typography>

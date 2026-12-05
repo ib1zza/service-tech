@@ -263,7 +263,7 @@ export default function AppealsInWorkTab() {
                     <Typography variant="subtitle2">
                       Оборудование (механизм):
                     </Typography>
-                    <Typography>{appeal.mechanism}</Typography>
+                    <Typography sx={{ overflowWrap: "anywhere" }}>{appeal.mechanism}</Typography>
                   </Box>
                   <Box>
                     <Typography variant="subtitle2">Кто сообщил:</Typography>

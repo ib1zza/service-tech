@@ -10,8 +10,7 @@ export class Appeal {
   @PrimaryGeneratedColumn()
   id: number;
 
-  // Тип механизма (ограничение 25 символов)
-  @Column({ length: 25 })
+  @Column({ length: 50 })
   mechanism: string;
 
   @Column({

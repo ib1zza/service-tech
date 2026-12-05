@@ -112,15 +112,16 @@ export default function NewAppealTab() {
           </FormControl>
 
           <FormControl fullWidth>
-            <FormLabel required>Оборудование (механизм):</FormLabel>
-            <Typography variant="caption" display="block" gutterBottom>
-              Буквенно-цифровое обозначение до 25 символов
+            <FormLabel htmlFor="appeal-mechanism" required>Оборудование (механизм):</FormLabel>
+            <Typography id="appeal-mechanism-hint" variant="caption" display="block" gutterBottom>
+              Буквенно-цифровое обозначение до 50 символов
             </Typography>
             <TextField
+              id="appeal-mechanism"
               name="mechanism"
               value={formData.mechanism}
               onChange={handleInputChange}
-              inputProps={{ maxLength: 25 }}
+              inputProps={{ maxLength: 50, "aria-describedby": "appeal-mechanism-hint" }}
               required
               fullWidth
             />

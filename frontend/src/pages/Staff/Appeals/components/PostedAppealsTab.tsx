@@ -249,7 +249,7 @@ export default function PostedAppealsTab() {
                     <Typography variant="subtitle2">
                       Оборудование (механизм):
                     </Typography>
-                    <Typography>{appeal.mechanism}</Typography>
+                    <Typography sx={{ overflowWrap: "anywhere" }}>{appeal.mechanism}</Typography>
                   </Box>
                   <Box>
                     <Typography variant="subtitle2">
@@ -310,7 +310,7 @@ export default function PostedAppealsTab() {
             <Typography variant="body1" gutterBottom>
               Заказчик: {selectedAppeal?.company_name_id.company_name}
             </Typography>
-            <Typography variant="body1" gutterBottom>
+            <Typography variant="body1" gutterBottom sx={{ overflowWrap: "anywhere" }}>
               Оборудование (механизм): {selectedAppeal?.mechanism}
             </Typography>
             <Divider sx={{ my: 2 }} />
