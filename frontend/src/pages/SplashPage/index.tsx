@@ -17,11 +17,11 @@ export default function SplashPage() {
         backgroundColor: "#15151d",
         paddingRight: {
           xs: "calc(env(safe-area-inset-right) + 10px)",
-          sm: "calc(env(safe-area-inset-right) + 3px)",
+          sm: "calc(env(safe-area-inset-right) + 16px)",
         },
         paddingBottom: {
           xs: "calc(env(safe-area-inset-bottom) + 10px)",
-          sm: "env(safe-area-inset-bottom)",
+          sm: "calc(env(safe-area-inset-bottom) + 16px)",
         },
       }}
     >
